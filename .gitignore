@@ -1,0 +1,13 @@
+# python related
+__pycache__/
+__pypackages__/
+
+.env
+
+# virtual env
+env/
+venv/
+.venv/
+
+# MacOs
+.DS_Store

@@ -2,6 +2,7 @@ from .base_check import BaseCheck
 from ..exceptions import PathNotFoundError
 # from ..issues import Issues
 import subprocess
+import sys
 
 class PackageCheck(BaseCheck):
     def __init__(self, issues):
@@ -12,7 +13,7 @@ class PackageCheck(BaseCheck):
         if (packages := getattr(self, "packages", None)):
             return packages
         freeze = subprocess.run(
-            ["pip", "freeze"],
+            [sys.executable, "-m", "pip", "freeze"],
             capture_output=True
         )
         freeze_str: str = freeze.stdout.decode()

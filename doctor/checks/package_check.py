@@ -1,5 +1,6 @@
 from .base_check import BaseCheck
 from ..exceptions import PathNotFoundError
+from pathlib import Path
 # from ..issues import Issues
 import subprocess
 import sys
@@ -33,9 +34,14 @@ class PackageCheck(BaseCheck):
         return packages
     
     def validate_requirements(self):
+        path = Path("requirements.txt")
+        package_file = []
         try:
             package_file: list[str] = (
-                self.file_check("requirements.txt").split("\n")
+                requirements.split("\n")
+                for requirements in
+                path.read_text() if
+                self.file_check(path)
             )
         except PathNotFoundError:
             # log
@@ -53,6 +59,3 @@ class PackageCheck(BaseCheck):
                 # log
                 ...
 
-
-p = PackageCheck("s")
-print(p.requirements)

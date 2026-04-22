@@ -10,7 +10,7 @@ class PackageCheck(BaseCheck):
 
     @property
     def requirements(self) -> dict[str, str]:
-        if (packages := getattr(self, "packages", None)):
+        if (packages := getattr(self, "_packages", None)):
             return packages
         freeze = subprocess.run(
             [sys.executable, "-m", "pip", "freeze"],
@@ -19,11 +19,16 @@ class PackageCheck(BaseCheck):
         freeze_str: str = freeze.stdout.decode()
         packages = {
             package: version
-            for package, version in
-            freeze_str.split("\n").split("==")
-            if not freeze_str.lstrip().startswith("#")
+            for freeze_line in (
+                line.split("==")
+                for line in
+                freeze_str.split("\n")
+                if line
+            )
+            for package, version in freeze_line
+            if not freeze_line.lstrip().startswith("#")
         }
-        self.packages = packages
+        self._packages = packages
 
         return packages
     

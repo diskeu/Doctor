@@ -1,12 +1,12 @@
 from .base_check import BaseCheck
-from ..issues import Issues
+from ..issues import Issues # logging
 from pathlib import Path
 from ..exceptions import MissingGitIgnoreError, PathNotFoundError
 
 class EnvCheck(BaseCheck):
     ENV_NAMES = {".env", "env", "venv", ".venv"}
-    def __init__(self):
-        self.Issues = Issues
+    def __init__(self, issues: Issues):
+        self.Issues = issues
 
     def env_check(self) -> Issues:
         for path in self.ENV_NAMES:

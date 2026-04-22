@@ -1,0 +1,52 @@
+from .base_check import BaseCheck
+from ..exceptions import PathNotFoundError
+# from ..issues import Issues
+import subprocess
+
+class PackageCheck(BaseCheck):
+    def __init__(self, issues):
+        self.issues = issues
+
+    @property
+    def requirements(self) -> dict[str, str]:
+        if (packages := getattr(self, "packages", None)):
+            return packages
+        freeze = subprocess.run(
+            ["pip", "freeze"],
+            capture_output=True
+        )
+        freeze_str: str = freeze.stdout.decode()
+        packages = {
+            package: version
+            for package, version in
+            freeze_str.split("\n").split("==")
+            if not freeze_str.lstrip().startswith("#")
+        }
+        self.packages = packages
+
+        return packages
+    
+    def validate_requirements(self):
+        try:
+            package_file: list[str] = (
+                self.file_check("requirements.txt").split("\n")
+            )
+        except PathNotFoundError:
+            # log
+            ...
+        except FileNotFoundError:
+            # log
+            ...
+        for package_line in package_file:
+            package, version = package_line.split("==")
+            if file_package_version := (self.requirements.get(package)):
+                if file_package_version != version:
+                    # log
+                    ...
+            else:
+                # log
+                ...
+
+
+p = PackageCheck("s")
+print(p.requirements)
